@@ -1,6 +1,6 @@
 # SOAR Marketplace (ESOOM) — Contribution Showcase
 
-> **Note:** This repository showcases excerpts and test suites from my contribution to the **SOAR Marketplace (ESOOM)** group project, built for the *Software Architectures* course (Master in Information Systems – MScIS, HEC Lausanne / University of Lausanne). The full team repository (`Nemmcy/soar-marketplace`) remains private by mutual agreement.
+> **Note:** This repository showcases excerpts and test suites from my contribution to the **SOAR Marketplace (ESOOM)** group project, built for the *Software Architectures* course (Master in Information Systems – MScIS, HEC Lausanne / University of Lausanne). The full team repository remains private by mutual agreement.
 
 ---
 
