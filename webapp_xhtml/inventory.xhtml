@@ -1,0 +1,223 @@
+<ui:composition
+    template="/WEB-INF/templates/Layout.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:p="primefaces"
+>
+    <!-- Loads the olive oils before the page is rendered -->
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{oliveOilBean.loadOliveOils}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="title">Esoom Inventory</ui:define>
+
+    <ui:define name="content">
+        <section class="page">
+            <h1 class="page-title">Inventory</h1>
+            <p class="page-subtitle">Your olive oil listings.</p>
+
+            <h:form id="inventoryForm">
+                <p:growl id="messages" showDetail="true" />
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="380">
+                    <p:commandButton value="Cancel" type="button" styleClass="ui-confirmdialog-no" />
+                    <p:commandButton value="Delete" type="button" styleClass="ui-confirmdialog-yes" />
+                </p:confirmDialog>
+
+                <div class="inventory-summary-bar">
+                    <span class="inventory-badge">
+                        <h:outputText value="#{oliveOilBean.oliveOilCount}" /> listings
+                    </span>
+                    <span class="inventory-badge">
+                        Total stock: <h:outputText value="#{oliveOilBean.totalAvailableLiters}">
+                            <f:convertNumber pattern="0.0" />
+                        </h:outputText> L
+                    </span>
+                    <p:commandButton value="Low stock only"
+                                    action="#{oliveOilBean.toggleLowStockOnly}"
+                                    update=":inventoryForm"
+                                    styleClass="inventory-low-stock-toggle #{oliveOilBean.lowStockOnly ? 'active' : ''}" />
+                </div>
+
+                <div class="inventory-cards-grid">
+                    <div class="inventory-new-listing-card" onclick="PF('addDlg').show();">
+                        <span class="inventory-new-listing-title">New listing</span>
+                        <i class="pi pi-plus inventory-new-listing-icon" />
+                    </div>
+
+                    <ui:repeat value="#{oliveOilBean.oliveOils}" var="oil">
+                        <div class="inventory-card">
+                            <div>
+                                <div class="inventory-card-top">
+                                    <span class="inventory-card-variety">
+                                        <h:outputText value="#{oil.oliveVariety}" />
+                                    </span>
+
+                                    <h:panelGroup rendered="#{oil.availableLiters le 0}">
+                                        <span class="inventory-badge inventory-badge-accent">Out of stock</span>
+                                    </h:panelGroup>
+                                    <h:panelGroup rendered="#{oil.availableLiters gt 0 and oil.availableLiters lt 20}">
+                                        <span class="inventory-badge inventory-badge-accent">Low stock</span>
+                                    </h:panelGroup>
+                                </div>
+
+                                <h3 class="inventory-card-title">
+                                    <h:outputText value="#{oil.type}" />
+                                </h3>
+
+                                <p class="inventory-card-text">
+                                    <h:outputText value="#{oil.name}" />
+                                </p>
+
+                                <p class="inventory-card-meta">
+                                    <h:outputText value="#{oil.origin}" /> — Stock:
+                                    <h:outputText value="#{oil.availableLiters}">
+                                        <f:convertNumber pattern="0.0" />
+                                    </h:outputText> L
+                                </p>
+                            </div>
+
+                            <div class="inventory-card-footer">
+                                <div class="inventory-card-price">
+                                    <span class="inventory-card-price-amount">
+                                        <h:outputText value="#{oil.pricePerLiter}">
+                                            <f:convertNumber pattern="#0.00" />
+                                        </h:outputText> CHF
+                                    </span> / litre
+                                </div>
+
+                                <div class="inventory-card-actions">
+                                    <p:commandButton value="Manage"
+                                                    actionListener="#{oliveOilBean.selectOilForManage(oil)}"
+                                                    update=":inventoryForm:manageDialog"
+                                                    oncomplete="PF('manageDlg').show();"
+                                                    styleClass="inventory-button-accent" />
+
+                                    <p:commandButton icon="pi pi-trash"
+                                                    action="#{oliveOilBean.deleteOliveOil(oil.id)}"
+                                                    update=":inventoryForm">
+                                        <p:confirm header="Confirm deletion"
+                                                  message="Are you sure you want to delete this olive oil listing?"
+                                                  icon="pi pi-exclamation-triangle" />
+                                    </p:commandButton>
+                                </div>
+                            </div>
+                        </div>
+                    </ui:repeat>
+                </div>
+
+                <!-- The fields as rows, like the account page fields -->
+                <p:dialog id="manageDialog"
+                          header="Manage listing"
+                          widgetVar="manageDlg"
+                          modal="true"
+                          closable="true"
+                          resizable="false"
+                          style="width: 450px; max-width: 92vw;">
+                    <h:panelGroup rendered="#{oliveOilBean.selectedOil != null}">
+                        <div class="inventory-dialog-fields">
+                            <div class="inventory-dialog-field">
+                                <p:outputLabel for="editName" value="Name" />
+                                <p:inputText id="editName" value="#{oliveOilBean.selectedOil.name}" />
+                            </div>
+
+                            <div class="inventory-dialog-field">
+                                <p:outputLabel for="editVariety" value="Variety" />
+                                <p:inputText id="editVariety" value="#{oliveOilBean.selectedOil.oliveVariety}" />
+                            </div>
+
+                            <div class="inventory-dialog-field">
+                                <p:outputLabel for="editType" value="Type" />
+                                <p:inputText id="editType" value="#{oliveOilBean.selectedOil.type}" />
+                            </div>
+
+                            <div class="inventory-dialog-field">
+                                <p:outputLabel for="editOrigin" value="Origin" />
+                                <p:inputText id="editOrigin" value="#{oliveOilBean.selectedOil.origin}" />
+                            </div>
+
+                            <div class="inventory-dialog-field">
+                                <p:outputLabel for="editPrice" value="Price (CHF) / litre" />
+                                <p:inputNumber id="editPrice" value="#{oliveOilBean.selectedOil.pricePerLiter}" decimalPlaces="2" />
+                            </div>
+
+                            <div class="inventory-dialog-field">
+                                <p:outputLabel for="editStock" value="Available liters" />
+                                <p:inputNumber id="editStock" value="#{oliveOilBean.selectedOil.availableLiters}" decimalPlaces="1" />
+                            </div>
+                        </div>
+
+                        <div class="inventory-dialog-actions">
+                            <p:commandButton value="Restock +50 L"
+                                            actionListener="#{oliveOilBean.restockSelectedOil50L}"
+                                            update="editStock"
+                                            process="@this" />
+                            <p:commandButton value="Cancel"
+                                            type="button"
+                                            onclick="PF('manageDlg').hide();" />
+                            <p:commandButton value="Update"
+                                            action="#{oliveOilBean.updateOliveOil}"
+                                            update=":inventoryForm"
+                                            oncomplete="if (!args.validationFailed) { PF('manageDlg').hide(); }"
+                                            styleClass="inventory-button-accent" />
+                        </div>
+                    </h:panelGroup>
+                </p:dialog>
+
+                <p:dialog id="addDialog"
+                          header="Add new listing"
+                          widgetVar="addDlg"
+                          modal="true"
+                          closable="true"
+                          resizable="false"
+                          style="width: 450px; max-width: 92vw;">
+                    <div class="inventory-dialog-fields">
+                        <div class="inventory-dialog-field">
+                            <p:outputLabel for="newVariety" value="Variety" />
+                            <p:inputText id="newVariety" value="#{oliveOilBean.newOil.oliveVariety}" placeholder="e.g. Arbequina" />
+                        </div>
+
+                        <div class="inventory-dialog-field">
+                            <p:outputLabel for="newType" value="Type" />
+                            <p:inputText id="newType" value="#{oliveOilBean.newOil.type}" placeholder="e.g. Extra virgin" />
+                        </div>
+
+                        <div class="inventory-dialog-field">
+                            <p:outputLabel for="newName" value="Name" />
+                            <p:inputText id="newName" value="#{oliveOilBean.newOil.name}" placeholder="e.g. Sfax Harvest" />
+                        </div>
+
+                        <div class="inventory-dialog-field">
+                            <p:outputLabel for="newOrigin" value="Origin" />
+                            <p:inputText id="newOrigin" value="#{oliveOilBean.newOil.origin}" placeholder="e.g. Sfax, Tunisia" />
+                        </div>
+
+                        <div class="inventory-dialog-field">
+                            <p:outputLabel for="newPrice" value="Price (CHF) / litre" />
+                            <p:inputNumber id="newPrice" value="#{oliveOilBean.newOil.pricePerLiter}" decimalPlaces="2" />
+                        </div>
+
+                        <div class="inventory-dialog-field">
+                            <p:outputLabel for="newStock" value="Available liters" />
+                            <p:inputNumber id="newStock" value="#{oliveOilBean.newOil.availableLiters}" decimalPlaces="1" />
+                        </div>
+                    </div>
+
+                    <div class="inventory-dialog-actions">
+                        <p:commandButton value="Cancel"
+                                        type="button"
+                                        onclick="PF('addDlg').hide();" />
+                        <p:commandButton value="Save listing"
+                                        action="#{oliveOilBean.addOliveOil}"
+                                        update=":inventoryForm"
+                                        oncomplete="if (!args.validationFailed) { PF('addDlg').hide(); }"
+                                        styleClass="inventory-button-accent" />
+                    </div>
+                </p:dialog>
+            </h:form>
+        </section>
+    </ui:define>
+</ui:composition>

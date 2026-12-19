@@ -1,0 +1,107 @@
+<ui:composition
+    template="/WEB-INF/templates/Layout.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:p="primefaces"
+>
+    <!-- Loads the orders before the page is rendered -->
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{orderBean.loadOrders}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="title">Esoom Orders</ui:define>
+
+    <ui:define name="content">
+        <section class="page">
+            <h1 class="page-title">Orders</h1>
+            <p class="page-subtitle">Track and manage your purchases.</p>
+
+            <h:form id="ordersForm">
+                <p:growl id="messages" showDetail="true" />
+
+                <div class="orders-summary-bar">
+                    <span class="orders-badge">
+                        <h:outputText value="#{orderBean.ordersCount}" /> orders
+                    </span>
+                    <span class="orders-badge">
+                        Total volume: <h:outputText value="#{orderBean.totalOrderedLiters}"><f:convertNumber pattern="0.0" /></h:outputText> L
+                    </span>
+                    <span class="orders-badge">
+                        Total spent: <h:outputText value="#{orderBean.totalSpentChf}"><f:convertNumber pattern="#0.00" /></h:outputText> CHF
+                    </span>
+                    <span class="orders-badge orders-badge-accent">
+                        Est. CO2: ~<h:outputText value="#{orderBean.totalEstimatedCo2Kg}"><f:convertNumber pattern="0.00" /></h:outputText> kg CO2
+                    </span>
+                </div>
+
+                <div class="orders-card">
+                    <!-- Most recent order first (see OrderBean.loadOrders). A click on a column header (sortBy) sorts the table by
+                         this column, a second click in the other direction: PrimeFaces sorts the list on the server, in Java -->
+                    <p:dataTable id="ordersTable" value="#{orderBean.orders}" var="order" emptyMessage="You have no orders yet.">
+
+                        <p:column headerText="Date" sortBy="#{order.orderDate}">
+                            <h:outputText value="#{order.orderDate}">
+                                <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="UTC" />
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Olive Oil" sortBy="#{order.oliveOil.name}">
+                            <h:outputText value="#{order.oliveOil.name}" />
+                        </p:column>
+
+                        <p:column headerText="Seller" sortBy="#{orderBean.getOrderSellerName(order)}">
+                            <h:outputText value="#{orderBean.getOrderSellerName(order)}" />
+                        </p:column>
+
+                        <p:column headerText="Quantity" sortBy="#{order.quantityInLiters}" styleClass="orders-column-nowrap">
+                            <h:outputText value="#{order.quantityInLiters}">
+                                <f:convertNumber pattern="0.0" />
+                            </h:outputText> L
+                        </p:column>
+
+                        <p:column headerText="Total Price" sortBy="#{order.pricePerLiter * order.quantityInLiters}" styleClass="orders-column-nowrap">
+                            <h:outputText value="#{order.pricePerLiter * order.quantityInLiters}">
+                                <f:convertNumber pattern="#0.00" />
+                            </h:outputText> CHF
+                        </p:column>
+
+                        <p:column headerText="Est. CO2" sortBy="#{orderBean.getOrderCo2Kg(order)}" styleClass="orders-column-nowrap">
+                            <span class="orders-co2-cell">
+                                ~<h:outputText value="#{orderBean.getOrderCo2Kg(order)}">
+                                    <f:convertNumber pattern="0.00" />
+                                </h:outputText> kg CO2
+                            </span>
+                        </p:column>
+
+                        <!-- Placed (accent), completed (grey) or cancelled (faded) -->
+                        <p:column headerText="Status" sortBy="#{order.status}" styleClass="orders-column-nowrap">
+                            <h:outputText value="#{order.status}"
+                                          styleClass="orders-status #{order.status == 'COMPLETED' ? 'orders-status-completed' : (order.status == 'CANCELLED' ? 'orders-status-cancelled' : 'orders-status-placed')}" />
+                        </p:column>
+
+                        <p:column headerText="Action" styleClass="orders-column-action">
+                            <div class="orders-actions">
+                                <p:commandButton value="PDF"
+                                                action="#{orderBean.downloadOrderPdf(order)}"
+                                                ajax="false"
+                                                styleClass="orders-button" />
+
+                                <p:commandButton value="Cancel"
+                                                action="#{orderBean.cancelOrder(order)}"
+                                                update=":ordersForm"
+                                                rendered="#{order.status != 'COMPLETED' and order.status != 'CANCELLED'}"
+                                                onclick="return confirm('Are you sure you want to cancel this order?');"
+                                                styleClass="orders-button" />
+                            </div>
+                        </p:column>
+
+                    </p:dataTable>
+                </div>
+            </h:form>
+        </section>
+    </ui:define>
+</ui:composition>

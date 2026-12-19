@@ -1,0 +1,72 @@
+<ui:composition
+        template="/WEB-INF/templates/Layout.xhtml"
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:ui="jakarta.faces.facelets"
+>
+    <ui:define name="title">About Us — Esoom</ui:define>
+    <ui:define name="content">
+        <section class="page">
+            <h1 class="page-title">About Us</h1>
+            <p class="page-subtitle">A responsible olive oil marketplace built on transparent origins and lower-carbon trade.</p>
+
+            <div class="about-hero-card">
+                <div class="about-hero-media">
+                    <h:graphicImage
+                            name="images/olives-scaled-1.jpg"
+                            alt="Fresh green and ripening olives on an olive tree branch"
+                            styleClass="about-hero-image"
+                    />
+                </div>
+                <div class="about-hero-body">
+                    <span class="about-kicker">Responsible sourcing</span>
+                    <h2 class="about-heading">Bringing honest harvests and conscious logistics together.</h2>
+                    <p class="about-paragraph">
+                        Esoom connects dedicated olive growers, trusted importers, and mindful buyers in one
+                        transparent marketplace. Every bottle tells a clear story of terroir, variety, and
+                        fair value, while giving you clear visibility into transport emissions so every order
+                        supports a cleaner supply chain.
+                    </p>
+                </div>
+            </div>
+
+            <div class="about-pillars-grid">
+                <article class="about-card">
+                    <h3 class="about-card-title">Direct &amp; fair partnerships</h3>
+                    <p class="about-card-text">
+                        We strengthen lasting relationships between olive groves and importers, highlighting real
+                        origins and grove stewardship so producers are valued for their craft and buyers know
+                        exactly where their oil comes from.
+                    </p>
+                </article>
+
+                <article class="about-card">
+                    <h3 class="about-card-title">Transparent carbon footprint</h3>
+                    <p class="about-card-text">
+                        Distance and transport leave a real mark. Esoom makes shipping routes and CO2 estimates
+                        visible upfront and across orders, helping customers and partners make more sustainable
+                        choices every day.
+                    </p>
+                </article>
+
+                <article class="about-card">
+                    <h3 class="about-card-title">Quality without compromise</h3>
+                    <p class="about-card-text">
+                        From single-origin extra virgin selections to everyday cooking oils, we help you
+                        compare varieties, availability, and pricing clearly—making responsible buying simple,
+                        reliable, and rewarding.
+                    </p>
+                </article>
+            </div>
+
+            <div class="about-pitch-box">
+                <h2 class="about-heading">Why choose Esoom</h2>
+                <ul class="about-pitch-list">
+                    <li><strong>Clear provenance :</strong> discover authentic olive oils with transparent regions, varieties, and grove details.</li>
+                    <li><strong>Climate-aware decisions :</strong> inspect transport emissions before and after ordering to favor lower-impact routes.</li>
+                    <li><strong>Built for long-term trust :</strong> a streamlined experience designed for growers, importers, and customers who care about what they trade and consume.</li>
+                </ul>
+            </div>
+        </section>
+    </ui:define>
+</ui:composition>

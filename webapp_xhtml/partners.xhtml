@@ -1,0 +1,105 @@
+<ui:composition
+        template="/WEB-INF/templates/Layout.xhtml"
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:f="jakarta.faces.core"
+        xmlns:ui="jakarta.faces.facelets"
+        xmlns:p="primefaces"
+>
+    <ui:define name="title">Esoom Partners</ui:define>
+
+    <ui:define name="content">
+        <section class="page">
+            <h1 class="page-title">Partners</h1>
+            <p class="page-subtitle">Browse all producers and manage your partner list.</p>
+
+            <h:panelGroup rendered="#{not empty partnerBean.message}" layout="block" styleClass="partners-message">
+                <h:outputText value="#{partnerBean.message}" />
+            </h:panelGroup>
+
+            <ui:fragment rendered="#{empty partnerBean.message}">
+                <h:form id="partnersForm">
+                    <p:growl id="messages" showDetail="true" />
+
+                    <div class="partners-cards">
+                        <!-- Card 1: all the producers, the ones already partners have a "Partner" badge instead of the button -->
+                        <div class="partners-card">
+                            <div class="partners-card-header">
+                                <h2 class="partners-card-title">All producers</h2>
+                                <span class="partners-badge">#{partnerBean.allProducers.size()}</span>
+                            </div>
+
+                            <p:dataTable id="allProducersTable"
+                                         value="#{partnerBean.allProducers}"
+                                         var="producer"
+                                         emptyMessage="No producers found.">
+                                <p:column headerText="Name">
+                                    <h:outputText value="#{producer.name}" />
+                                </p:column>
+                                <p:column headerText="Email">
+                                    <h:outputText value="#{producer.email}" />
+                                </p:column>
+                                <p:column headerText="City">
+                                    <h:outputText value="#{producer.city}" />
+                                </p:column>
+                                <p:column headerText="Country">
+                                    <h:outputText value="#{partnerBean.getFullCountryName(producer.country)}" />
+                                </p:column>
+                                <p:column headerText="Olive grove (ha)">
+                                    <h:outputText value="#{producer.oliveGroveSurfaceArea}">
+                                        <f:convertNumber pattern="0.0" />
+                                    </h:outputText>
+                                </p:column>
+                                <p:column headerText="Action" styleClass="partners-column-action">
+                                    <p:commandButton value="Add partner"
+                                                     action="#{partnerBean.addPartner(producer.id)}"
+                                                     update=":partnersForm"
+                                                     rendered="#{not partnerBean.isPartner(producer.id)}"
+                                                     styleClass="partners-button" />
+                                    <h:outputText value="Partner" rendered="#{partnerBean.isPartner(producer.id)}" styleClass="partners-badge partners-badge-accent" />
+                                </p:column>
+                            </p:dataTable>
+                        </div>
+
+                        <!-- Card 2: the partners of the importer -->
+                        <div class="partners-card">
+                            <div class="partners-card-header">
+                                <h2 class="partners-card-title">My partners</h2>
+                                <span class="partners-badge">#{partnerBean.partners.size()}</span>
+                            </div>
+
+                            <p:dataTable id="myPartnersTable"
+                                         value="#{partnerBean.partners}"
+                                         var="partner"
+                                         emptyMessage="You have no partners yet.">
+                                <p:column headerText="Name">
+                                    <h:outputText value="#{partner.name}" />
+                                </p:column>
+                                <p:column headerText="Email">
+                                    <h:outputText value="#{partner.email}" />
+                                </p:column>
+                                <p:column headerText="City">
+                                    <h:outputText value="#{partner.city}" />
+                                </p:column>
+                                <p:column headerText="Country">
+                                    <h:outputText value="#{partnerBean.getFullCountryName(partner.country)}" />
+                                </p:column>
+                                <p:column headerText="Olive grove (ha)">
+                                    <h:outputText value="#{partner.oliveGroveSurfaceArea}">
+                                        <f:convertNumber pattern="0.0" />
+                                    </h:outputText>
+                                </p:column>
+                                <p:column headerText="Action" styleClass="partners-column-action">
+                                    <p:commandButton value="Remove partner"
+                                                     action="#{partnerBean.removePartner(partner.id)}"
+                                                     update=":partnersForm"
+                                                     styleClass="partners-button" />
+                                </p:column>
+                            </p:dataTable>
+                        </div>
+                    </div>
+                </h:form>
+            </ui:fragment>
+        </section>
+    </ui:define>
+</ui:composition>
